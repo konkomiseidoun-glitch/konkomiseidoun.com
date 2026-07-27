@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Can I explain?</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #1c1c1e;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 1rem;
+    }
+    .chat {
+      width: 100%;
+      max-width: 450px;
+      background: #2c2c2e;
+      border-radius: 24px;
+      padding: 1.5rem 1rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .message {
+      max-width: 80%;
+      padding: 0.8rem 1.2rem;
+      border-radius: 20px;
+      line-height: 1.5;
+      font-size: 1rem;
+      color: #fff;
+      animation: fadeIn 0.4s ease;
+      word-wrap: break-word;
+    }
+    .from-me {
+      align-self: flex-end;
+      background: #007aff;
+      border-bottom-right-radius: 4px;
+    }
+    .from-them {
+      align-self: flex-start;
+      background: #3a3a3c;
+      border-bottom-left-radius: 4px;
+    }
+    .choices {
+      display: flex;
+      gap: 0.8rem;
+      align-self: center;
+      margin: 0.5rem 0;
+    }
+    .choices button {
+      background: transparent;
+      border: 1px solid #007aff;
+      color: #007aff;
+      padding: 0.6rem 1.8rem;
+      border-radius: 30px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: rgba(0,122,255,0.1);
+      backdrop-filter: blur(5px);
+    }
+    .choices button:hover {
+      background: #007aff;
+      color: white;
+    }
+    .final-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+    .final-buttons button, .final-buttons a {
+      background: #007aff;
+      border: none;
+      color: white;
+      padding: 0.8rem 1.8rem;
+      border-radius: 30px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .final-buttons a:hover, .final-buttons button:hover {
+      background: #005bbf;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat" id="chat-container"></div>
+
+  <script>
+    const chat = document.getElementById('chat-container');
+    const whatsappNumber = '17208417226';
+    const whatsappMessage = encodeURIComponent("Hey, let's start over. ☕");
+
+    function addMessage(text, sender, withChoices = null, finalButtons = null) {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `message ${sender}`;
+      msgDiv.innerHTML = text.replace(/\n/g, '<br>');
+      chat.appendChild(msgDiv);
+
+      if (withChoices) {
+        const choicesDiv = document.createElement('div');
+        choicesDiv.className = 'choices';
+        withChoices.forEach(choice => {
+          const btn = document.createElement('button');
+          btn.textContent = choice.label;
+          btn.addEventListener('click', () => {
+            const allChoices = document.querySelectorAll('.choices');
+            allChoices.forEach(c => c.style.display = 'none');
+            choice.action();
+          });
+          choicesDiv.appendChild(btn);
+        });
+        chat.appendChild(choicesDiv);
+      }
+
+      if (finalButtons) {
+        const fbDiv = document.createElement('div');
+        fbDiv.className = 'final-buttons';
+        finalButtons.forEach(btnInfo => {
+          if (btnInfo.link) {
+            const link = document.createElement('a');
+            link.href = btnInfo.link;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.textContent = btnInfo.label;
+            fbDiv.appendChild(link);
+          } else {
+            const btn = document.createElement('button');
+            btn.textContent = btnInfo.label;
+            btn.addEventListener('click', btnInfo.action);
+            fbDiv.appendChild(btn);
+          }
+        });
+        chat.appendChild(fbDiv);
+      }
+
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function start() {
+      addMessage("Are you upset with me? 🥸", "from-me", [
+        { label: "Yes", action: step2_yes },
+        { label: "No", action: step2_no }
+      ]);
+    }
+
+    function step2_yes() {
+      addMessage("Would you give me just one minute to explain myself? ⏳", "from-me", [
+        { label: "Okay, one minute", action: step3 },
+        { label: "Not now", action: notNow }
+      ]);
+    }
+
+    function step2_no() {
+      addMessage("I'm glad. Still, I'd like to clear the air, if you'll let me. 🤍", "from-me", [
+        { label: "Go ahead", action: step3 },
+        { label: "Maybe later", action: notNow }
+      ]);
+    }
+
+    function notNow() {
+      addMessage("I understand. I'll be here when you're ready. 🖤", "from-me", null, null);
+    }
+
+    function step3() {
+      addMessage("Can I tell you something before you decide how you feel about this? ❣️", "from-me", [
+        { label: "Yes", action: step4 },
+        { label: "I'm listening", action: step4 }
+      ]);
+    }
+
+    function step4() {
+      addMessage("I moved to the U.S. recently. English isn't my first language. Sometimes I say things differently from what I truly mean. 💯", "from-me", null);
+      setTimeout(() => {
+        addMessage("Here's where the misunderstanding happened...", "from-me", null);
+        setTimeout(() => {
+          addMessage("In French, saying something like \"You're much nicer than I first thought\" is usually a compliment.", "from-me", null);
+          setTimeout(() => {
+            addMessage("It means \"The more I got to know you, the more I realized how kind and genuine you are.\"", "from-me", null);
+            setTimeout(() => {
+              addMessage("When I translated that idea into English, it sounded much harsher than I intended.", "from-me", [
+                { label: "I see...", action: step5 }
+              ]);
+            }, 800);
+          }, 800);
+        }, 800);
+      }, 800);
+    }
+
+    function step5() {
+      addMessage("What I really wanted to say... 💯", "from-me", null);
+      setTimeout(() => {
+        addMessage("The more we talked, the more I appreciated your personality. You turned out to be much kinder, warmer, and more genuine than my first impression.", "from-me", null);
+        setTimeout(() => {
+          addMessage("If my words hurt you... I'm truly sorry. Hurting you was never my intention. ❣️", "from-me", [
+            { label: "I appreciate that", action: step6 },
+            { label: "I need a moment", action: needMoment }
+          ]);
+        }, 900);
+      }, 700);
+    }
+
+    function needMoment() {
+      addMessage("Take your time. I'll wait. 🖤", "from-me", null);
+      setTimeout(() => {
+        addMessage("Would you be willing to give me another chance?", "from-me", [
+          { label: "Yes", action: finalYes },
+          { label: "I'm not sure", action: finalUnsure }
+        ]);
+      }, 1500);
+    }
+
+    function step6() {
+      addMessage("One last thing... Would you judge me by my intentions rather than by my imperfect English? 🤍", "from-me", [
+        { label: "Yes, I will", action: step7_yes },
+        { label: "I'll try", action: step7_try }
+      ]);
+    }
+
+    function step7_yes() {
+      addMessage("Thank you. That means more than you know. 🌹", "from-me", null);
+      setTimeout(() => offerSecondChance(), 600);
+    }
+
+    function step7_try() {
+      addMessage("That's all I can ask for. Thank you. 🌹", "from-me", null);
+      setTimeout(() => offerSecondChance(), 600);
+    }
+
+    function offerSecondChance() {
+      addMessage("Would you be willing to give me another chance? ✨", "from-me", [
+        { label: "Yes", action: finalYes },
+        { label: "I need time", action: finalUnsure }
+      ]);
+    }
+
+    function finalYes() {
+      addMessage("Thank you for listening. ❤️ Whether your answer is yes or no... thank you for giving me the chance to explain. I truly hope you'll remember what I meant... not just the words I chose.", "from-me", null, [
+        { label: "Let's start over", action: () => addMessage("Fresh start. ✨", "from-me") },
+        { label: "Coffee someday? ☕", link: `https://wa.me/${whatsappNumber}?text=${whatsappMessage}` }
+      ]);
+    }
+
+    function finalUnsure() {
+      addMessage("I understand. Take all the time you need. I'm not going anywhere. 🖤", "from-me", null, [
+        { label: "Let's start over", action: () => addMessage("Whenever you're ready. 💙", "from-me") },
+        { label: "Coffee someday? ☕", link: `https://wa.me/${whatsappNumber}?text=${whatsappMessage}` }
+      ]);
+    }
+
+    start();
+  </script>
+</body>
+</html>
